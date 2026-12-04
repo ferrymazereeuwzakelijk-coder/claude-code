@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mexen drankspel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rumoerig café, kroegtafel om 1 uur 's nachts, groot en duidelijk
+   IDEA: een bierviltje op een rood speeltafelkleed; de telefoon gaat rond als de dobbelbeker
+   PICTURE: twee dikke dobbelstenen op een viltje, groot midden in het scherm
+   COLOUR and TYPE: ossenbloedrood kleed, roomwit viltje, bier-geel accent; Bowlby One + Rubik
+   LAYOUT: één kolom, telefoon-eerst; beurt bovenaan, stenen midden, grote knoppen onder */
+:root{color-scheme:light dark;--bg:light-dark(#8e1b24,#3d0a10);--felt2:light-dark(#a4232d,#521019);--ink:#fff7ea;--mat:light-dark(#fff3dc,#f3e3c4);--matink:#3a1410;--acc:#ffd23f;--dim:light-dark(#ffd9cf,#e8b7ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 30%,var(--felt2),var(--bg) 70%);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:clamp(16px,4vw,32px) 16px 40px}
+h1{font:400 clamp(36px,10vw,52px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:400 26px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--dim)}
+button{font:800 18px/1 Rubik,sans-serif;border:0;border-radius:14px;min-height:56px;padding:0 20px;cursor:pointer;color:var(--matink);background:var(--acc);box-shadow:0 4px 0 #b8901a}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b8901a}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--dim)}
+button:disabled{opacity:.4;pointer-events:none}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+input{font:16px Rubik,sans-serif;min-height:52px;border-radius:12px;border:0;padding:0 14px;background:var(--mat);color:var(--matink);flex:3 1 0}
+.list{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.list li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:6px 6px 6px 14px;font-weight:600}
+.list li span{flex:1}
+.x{min-height:44px;padding:0 14px;background:transparent;color:var(--dim);box-shadow:none;font-size:22px}
+.mat{position:relative;margin:18px auto;width:min(100%,380px);aspect-ratio:1;border-radius:50%;background:var(--mat);color:var(--matink);display:grid;place-items:center;box-shadow:0 14px 0 rgba(0,0,0,.25),inset 0 0 0 10px rgba(142,27,36,.12),inset 0 0 0 14px var(--mat),inset 0 0 0 16px rgba(142,27,36,.35)}
+.dice{display:flex;gap:clamp(14px,5vw,28px)}
+.die{width:clamp(84px,25vw,118px);aspect-ratio:1;border-radius:22%;background:linear-gradient(145deg,#fff,#efe6d6);box-shadow:0 8px 0 #c9b89a,0 12px 18px rgba(0,0,0,.25);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%}
+.die i{width:72%;aspect-ratio:1;border-radius:50%;background:#2a0d0a;place-self:center}
+.die.q{display:grid;place-items:center;grid-template:1fr/1fr;font:400 48px "Bowlby One";color:#c9b89a}
+.shake .die{animation:sh .45s ease}
+.shake .die+.die{animation-delay:.05s}
+@keyframes sh{0%{transform:rotate(0)}25%{transform:translate(-8px,-14px) rotate(-25deg)}50%{transform:translate(6px,4px) rotate(18deg)}75%{transform:translate(-3px,-6px) rotate(-8deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.shake .die{animation:none}}
+.score{position:absolute;bottom:16%;left:0;right:0;text-align:center;font:400 22px "Bowlby One";color:var(--matink)}
+.turn{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.who{font:400 clamp(30px,9vw,44px)/1.05 "Bowlby One";overflow-wrap:anywhere}
+.chip{display:inline-block;background:rgba(0,0,0,.22);border-radius:99px;padding:6px 12px;font-weight:600;white-space:nowrap}
+.pot{color:var(--acc)}
+.toast{background:var(--acc);color:var(--matink);border-radius:14px;padding:12px 16px;font-weight:800;text-align:center;margin:0 0 12px;font-size:18px}
+.toast:empty{display:none}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:8px 4px;border-top:1px solid rgba(255,255,255,.15)}
+td:last-child{text-align:right;white-space:nowrap;font-weight:800}
+tr.low td{color:var(--acc)}
+.big{font:400 clamp(40px,12vw,64px)/1 "Bowlby One";color:var(--acc);margin:12px 0;overflow-wrap:anywhere}
+.card{background:rgba(0,0,0,.2);border-radius:18px;padding:18px;margin:16px 0}
+.rules{color:var(--dim);font-size:15px}.rules b{color:var(--ink)}
+.hide{display:none!important}
+.foot{margin-top:28px;font-size:13px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<main>
+
+<section id="setup">
+  <h1>Mexen</h1>
+  <p class="sub">Eén telefoon, twee stenen, iedereen drinkt. Geef de telefoon door als je klaar bent.</p>
+  <form id="addf" class="row">
+    <input id="name" placeholder="Naam speler" autocomplete="off" maxlength="18">
+    <button type="submit">+ Erbij</button>
+  </form>
+  <ul class="list" id="plist"></ul>
+  <div class="row">
+    <button class="ghost" id="stakeBtn" type="button">Inzet: 1 slok</button>
+    <button id="startBtn" type="button">Start</button>
+  </div>
+  <div class="card rules">
+    <h2>Zo werkt het</h2>
+    <p><b>Score:</b> hoogste steen voorop (6+4 = 64). Dubbel telt als honderdtal (dubbel 3 = 300). <b>2-1 is Mex</b> en wint alles.</p>
+    <p><b>Beurten:</b> de eerste speler mag max. 3 keer gooien. Stopt die na 2, dan mag de rest ook maar 2.</p>
+    <p><b>Mex gegooid?</b> Je beurt stopt en de inzet verdubbelt. <b>3-1 gegooid?</b> Deel een slok uit.</p>
+    <p><b>Laagste score drinkt</b> de inzet en begint de volgende ronde. Gelijk laagst? Allebei drinken.</p>
+  </div>
+</section>
+
+<section id="game" class="hide">
+  <div class="turn">
+    <div>
+      <div class="sub" id="roundInfo"></div>
+      <div class="who" id="who"></div>
+    </div>
+    <span class="chip">Inzet <span class="pot" id="pot"></span></span>
+  </div>
+  <div class="mat" id="mat">
+    <div class="dice" id="dice"></div>
+    <div class="score" id="score"></div>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <div class="row">
+    <button id="rollBtn" type="button">Gooi</button>
+    <button class="ghost" id="keepBtn" type="button">Houden</button>
+  </div>
+  <p class="sub" id="throwInfo" style="text-align:center;margin-top:12px"></p>
+  <table id="roundTbl"></table>
+</section>
+
+<section id="result" class="hide">
+  <p class="sub" id="resRound"></p>
+  <h1 id="resTitle">Drinken!</h1>
+  <div class="big" id="resWho"></div>
+  <p id="resText"></p>
+  <table id="resTbl"></table>
+  <div class="row" style="margin-top:20px">
+    <button id="nextBtn" type="button">Volgende ronde</button>
+  </div>
+  <div class="card">
+    <h2>Slokkenteller</h2>
+    <table id="tally"></table>
+  </div>
+  <div class="row"><button class="ghost" id="editBtn" type="button">Spelers aanpassen</button></div>
+</section>
+
+<p class="foot">Drink met verstand, neem water tussendoor en laat de auto staan.</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const STAKES = [1,2,3,5];
+
+let players = [], baseStake = 1, tally = {};
+try { const s = JSON.parse(localStorage.getItem('mexen') || '{}'); players = s.players || []; baseStake = s.stake || 1; tally = s.tally || {}; } catch (e) {}
+const save = () => { try { localStorage.setItem('mexen', JSON.stringify({players, stake: baseStake, tally})); } catch (e) {} };
+
+let R; // ronde-status
+let roundNo = 0, starter = 0;
+
+function show(id){ for (const s of ['setup','game','result']) $(s).classList.toggle('hide', s !== id); window.scrollTo(0,0); }
+
+function renderSetup(){
+  $('plist').innerHTML = players.map((p,i) => `<li><span>${esc(p)}</span><button class="x" type="button" data-i="${i}" aria-label="Verwijder ${esc(p)}">×</button></li>`).join('');
+  $('stakeBtn').textContent = `Inzet: ${baseStake} ${baseStake === 1 ? 'slok' : 'slokken'}`;
+  $('startBtn').disabled = players.length < 2;
+  $('startBtn').textContent = players.length < 2 ? 'Min. 2 spelers' : `Start (${players.length})`;
+}
+
+function value(a,b){
+  const hi = Math.max(a,b), lo = Math.min(a,b);
+  if (hi === 2 && lo === 1) return {v:1000, t:'MEX!'};
+  if (hi === lo) return {v:hi*100, t:`Dubbel ${hi} · ${hi*100}`};
+  return {v:hi*10+lo, t:`${hi}${lo}`};
+}
+
+function dieHTML(n){
+  if (!n) return '<div class="die q">?</div>';
+  return `<div class="die" aria-label="${n}">${Array.from({length:9},(_,k)=>PIPS[n].includes(k)?'<i></i>':'<span></span>').join('')}</div>`;
+}
+
+const sl = n => `${n} ${n === 1 ? 'slok' : 'slokken'}`;
+
+function startRound(){
+  roundNo++;
+  R = {order: players.map((_,i) => players[(starter+i) % players.length]), idx:0, max:3, throws:0, cur:null, stake:baseStake, res:[]};
+  show('game'); renderTurn();
+}
+
+function renderTurn(){
+  const p = R.order[R.idx];
+  $('roundInfo').textContent = `Ronde ${roundNo} · speler ${R.idx+1} van ${R.order.length}`;
+  $('who').textContent = p;
+  $('pot').textContent = sl(R.stake);
+  $('dice').innerHTML = R.cur ? dieHTML(R.cur.a)+dieHTML(R.cur.b) : dieHTML(0)+dieHTML(0);
+  $('score').textContent = R.cur ? R.cur.t : 'Tik op Gooi';
+  $('rollBtn').disabled = R.throws >= R.max;
+  $('keepBtn').disabled = !R.cur;
+  $('keepBtn').textContent = R.idx === R.order.length-1 ? 'Houden & uitslag' : 'Houden & doorgeven';
+  const left = R.max - R.throws;
+  $('throwInfo').textContent = R.idx === 0 && R.throws < 3
+    ? `Jij bepaalt het aantal worpen: nog ${left} over`
+    : `Nog ${left} ${left === 1 ? 'worp' : 'worpen'} over (max ${R.max})`;
+  const low = R.res.length ? Math.min(...R.res.map(r => r.v)) : null;
+  $('roundTbl').innerHTML = R.res.map(r => `<tr class="${r.v===low&&R.res.length>1?'low':''}"><td>${esc(r.p)}</td><td>${esc(r.t)}</td></tr>`).join('');
+}
+
+function roll(){
+  if (R.throws >= R.max) return;
+  const a = 1+Math.floor(Math.random()*6), b = 1+Math.floor(Math.random()*6);
+  R.throws++; R.cur = {a,b,...value(a,b)};
+  $('toast').textContent = '';
+  $('mat').classList.remove('shake'); void $('mat').offsetWidth; $('mat').classList.add('shake');
+  if (R.cur.v === 1000){
+    R.stake *= 2;
+    $('toast').textContent = `MEX! Inzet verdubbelt naar ${sl(R.stake)}. Beurt voorbij.`;
+    renderTurn(); $('rollBtn').disabled = true; return;
+  }
+  if (R.cur.v === 31) $('toast').textContent = '3-1! Wijs iemand aan: die neemt een slok.';
+  else if (R.cur.v >= 100) $('toast').textContent = 'Dubbel! Lekker hoog.';
+  renderTurn();
+  if (R.throws >= R.max) $('rollBtn').disabled = true;
+}
+
+function keep(){
+  if (!R.cur) return;
+  if (R.idx === 0) R.max = R.throws; // eerste speler zet het maximum
+  R.res.push({p:R.order[R.idx], v:R.cur.v, t:R.cur.t});
+  $('toast').textContent = '';
+  R.idx++; R.throws = 0; R.cur = null;
+  if (R.idx >= R.order.length) return finish();
+  renderTurn();
+}
+
+function finish(){
+  const low = Math.min(...R.res.map(r => r.v));
+  const losers = R.res.filter(r => r.v === low).map(r => r.p);
+  for (const p of losers) tally[p] = (tally[p] || 0) + R.stake;
+  starter = players.indexOf(losers[0]); if (starter < 0) starter = 0;
+  save();
+  $('resRound').textContent = `Ronde ${roundNo} voorbij`;
+  $('resTitle').textContent = losers.length > 1 ? 'Gelijkspel. Allebei drinken!' : 'Drinken!';
+  $('resWho').textContent = losers.join(' & ');
+  $('resText').textContent = `${losers.length > 1 ? 'Jullie drinken' : 'Drinkt'} ${sl(R.stake)}. ${losers[0]} begint de volgende ronde.`;
+  const sorted = [...R.res].sort((a,b) => b.v - a.v);
+  $('resTbl').innerHTML = sorted.map(r => `<tr class="${r.v===low?'low':''}"><td>${esc(r.p)}</td><td>${esc(r.t)}</td></tr>`).join('');
+  renderTally();
+  show('result');
+}
+
+function renderTally(){
+  const rows = players.map(p => [p, tally[p] || 0]).sort((a,b) => b[1]-a[1]);
+  $('tally').innerHTML = rows.map(([p,n]) => `<tr><td>${esc(p)}</td><td>${sl(n)}</td></tr>`).join('') +
+    `<tr><td colspan="2" style="text-align:center;padding-top:12px"><button class="ghost" type="button" id="resetTally" style="min-height:44px;font-size:15px">Teller op nul</button></td></tr>`;
+}
+
+$('addf').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('name').value.trim();
+  if (n && !players.includes(n)) { players.push(n); save(); }
+  $('name').value = ''; $('name').focus(); renderSetup();
+});
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  players.splice(+b.dataset.i, 1); save(); renderSetup();
+});
+$('stakeBtn').addEventListener('click', () => { baseStake = STAKES[(STAKES.indexOf(baseStake)+1) % STAKES.length]; save(); renderSetup(); });
+$('startBtn').addEventListener('click', () => { if (players.length >= 2) { starter = Math.min(starter, players.length-1); startRound(); } });
+$('rollBtn').addEventListener('click', roll);
+$('keepBtn').addEventListener('click', keep);
+$('nextBtn').addEventListener('click', startRound);
+$('editBtn').addEventListener('click', () => { renderSetup(); show('setup'); });
+$('tally').addEventListener('click', e => { if (e.target.id === 'resetTally') { tally = {}; save(); renderTally(); } });
+
+renderSetup();
+}
+</script>
+</body>
+</html>
